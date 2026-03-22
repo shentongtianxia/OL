@@ -194,6 +194,16 @@
   border-color: rgba(100, 116, 139, 0.4) !important;
 }
 
+/* Organization goal cards — hover animation (same as func-card) */
+.goal-card {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s ease;
+}
+.goal-card:hover {
+  transform: translateY(-6px) !important;
+  box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.12), 0 4px 10px -2px rgba(0, 0, 0, 0.06) !important;
+  border-color: rgba(100, 116, 139, 0.4) !important;
+}
+
 /* Seven problem cards — hover animation */
 .problem-card {
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s ease;

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import {
   Target,
+  Crosshair,
   BookOpen,
   Layers,
   LayoutGrid,
@@ -10,7 +11,8 @@ import {
 } from "lucide-react";
 
 const sections = [
-  { id: "hero", line1: "共同", line2: "目标", Icon: Target },
+  { id: "hero", line1: "组织", line2: "全景", Icon: Target },
+  { id: "org-goal", line1: "组织", line2: "目标", Icon: Crosshair },
   { id: "definition", line1: "组织", line2: "定义", Icon: BookOpen },
   { id: "three-layers", line1: "组织", line2: "三层", Icon: Layers },
   { id: "six-modules", line1: "关键", line2: "模块", Icon: LayoutGrid },

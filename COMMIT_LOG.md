@@ -6,10 +6,11 @@
 - **项目简称**：zzqj / OL
 - **技术栈**：React 19 + Tailwind CSS 4 + shadcn/ui + Vite + TypeScript
 - **项目类型**：Web-Static（纯前端单页应用）
-- **部署域名**：orgpanoramo-u8f62f4b.manus.space
+- **部署域名**：orgpanorama-kxu6af8n.manus.space
 - **创建日期**：2026-03-15
-- **最后更新**：2026-03-15
-- **项目版本**：87e9c224
+- **最后更新**：2026-03-22
+- **项目版本**：6a18f1e8（v8.0）
+- **GitHub分支**：release-20260322-123429
 
 ---
 
@@ -26,6 +27,7 @@
 - ✅ 深色 Hero 首屏 + 白色内容区
 - ✅ 响应式设计
 - ✅ 无外部图片依赖（CSS 渐变 + SVG）
+- ✅ Hero 首屏右侧嵌入「协同系统全景」动态交互图（齿轮动画 + hover 高亮）
 
 ---
 
@@ -592,3 +594,322 @@ pnpm dev
 **最后更新**：2026-03-15  
 **项目版本**：87e9c224  
 **备份状态**：已推送到 GitHub
+
+---
+
+## v5.0 提交日志
+
+**日期**：2026-03-16  
+**版本号**：a4284496（Manus 检查点）  
+**提交说明**：Hero 首屏嵌入「协同系统全景」动态交互图
+
+### 变更内容
+
+#### 新增文件
+- `client/src/components/SynergyDiagram.tsx`：从 `shentongtianxia/ceo` 仓库 `zzqj/src/components/SynergyDiagram.tsx` 完整移植，包含：
+  - 六大要素（人、职责、权力、流程、资源、机制）六边形布局
+  - 中心大齿轮旋转动画（SVG animateTransform，35s/圈）
+  - 节点小齿轮 hover 时显示并与中心齿轮啮合（反向旋转）
+  - 动态连线脉冲（animateMotion 沿路径运动）
+  - 协同系统环双圈旋转动画
+  - hover 高亮 + 淡出其他节点效果
+  - 底部 tooltip 展示详情（绝对定位，不影响布局高度）
+  - 支持 `dark` prop，适配深色 Hero 背景
+
+#### 修改文件
+- `client/src/components/sections/HeroSection.tsx`：
+  - 布局从单列改为左右两栏（`flex-col lg:flex-row`）
+  - 左侧（55%）：保留原有标题、副标题、定义卡片、逻辑链条
+  - 右侧（45%，最大 480px）：嵌入 `<SynergyDiagram dark={true} />`
+  - 移动端（< lg）右侧隐藏，保持原有单列布局
+
+### 技术说明
+- SynergyDiagram 使用纯 SVG 原生动画，不触发 React 重渲染，性能优异
+- 齿轮咬合比例：中心齿轮 24 齿 / 节点小齿轮 12 齿，转速比 2:1（反向）
+- 源码来源：`https://github.com/shentongtianxia/ceo.git` → `zzqj/src/components/SynergyDiagram.tsx`
+
+
+---
+
+## v5.1 - 修复 Hero 右侧 SynergyDiagram 显示问题 (2026-03-16)
+
+**版本号**：b18d8f42（Manus 检查点）
+
+### 问题
+Tailwind CSS 4 响应式类（`lg:block`、`lg:flex-row`）未被正确扫描生成，导致右侧图不显示。
+
+### 解决方案
+HeroSection.tsx 改用内联样式 + React state（`useWindowSize` hook）替代 Tailwind 响应式类，确保在任意宽度下正确显示。
+
+---
+
+## v5.2 - 协同系统全景弹出卡片重设计 (2026-03-16)
+
+**版本号**：（待保存检查点）
+
+### 变更内容
+
+**SynergyDiagram.tsx 弹出卡片全面升级**
+
+- 卡片内容结构升级（参考「分工卡片」风格）：
+  - 顶部：emoji 图标方块 + 编号（01-06）+ 要素名 + 副标题
+  - 中部：核心描述段落 + 作用说明
+  - 「如果没有」红色标签 + 彩色 pill 标签列表
+  - 核心结论 badge（带要素主题色背景）
+  - ✓ 绿色提示语
+- 6 个要素 + 3 个扩展节点（共同目标、连接、协同系统）均配置完整内容
+- 修复中文引号（""）导致的 TypeScript/Babel 编译错误，改用「」书名号
+- 卡片样式：深色模式半透明深蓝渐变背景 + 要素主题色边框光晕 + 毛玻璃效果
+- Element 接口新增字段：role、ifNot、conclusion、tip、icon、index
+
+
+---
+
+## v5.3 - 修复弹出卡片被截断问题 (2026-03-16)
+
+**版本号**：（待保存检查点）
+
+### 问题
+协同系统全景 hover 弹出卡片内容被 Hero Section 底部截断，只能看到卡片上半部分。
+
+### 根本原因
+- HeroSection 外层 `<section>` 有 `overflow-hidden` 属性
+- SynergyDiagram 的卡片使用 `position: absolute; top: 100%` 绝对定位，超出 Hero 边界后被裁切
+
+### 解决方案
+1. **HeroSection.tsx**：去掉外层 `overflow-hidden`，将 `overflow-hidden` 移到背景层（`absolute inset-0`），只裁切背景图，不裁切内容
+2. **SynergyDiagram.tsx**：卡片改为文档流布局（去掉 `position: absolute`），用 `maxHeight: 0 → 600px` 动画展开，hover 时自然撑开父容器高度，Hero Section 高度随之增加
+
+
+---
+
+## v6.0 - 新增「组织目标」Section + 导航栏更新 (2026-03-16)
+
+**版本号**：（待保存检查点）
+
+### 新增内容
+
+**1. 新增 OrganizationGoalSection 组件**
+- 位置：Hero 首屏与组织定义 Section 之间
+- Section ID：`org-goal`
+- 编号：00（在组织定义 01 之前）
+- 风格：完全复制「四个基本作用」的大卡片嵌套小卡片风格
+
+**2. Section 结构**
+- **Intro 卡片**：ORGANIZATIONAL PURPOSE 标签 + 核心主题句「为了实现某个共同目标」+ 高亮提示「先有目标，才需要组织」
+- **四张主卡片**（大卡片嵌套小卡片，hover 浮动效果）：
+  - **01 为什么从"目标"开始**：4 个典型组织形态小卡片（公司/军队/项目团队/研发团队）+ 红色「如果没有目标」标签（社交群体/兴趣群体/松散网络）
+  - **02 为什么强调"共同"**：3 个后果红色标签（内耗/推诿/方向分裂）+ 企业典型表现嵌套卡片（销售/生产/财务/研发各自追求）+ 橙色警告「局部最优→整体失效」
+  - **03 为什么目标必须明确**：3 个后果红色标签（决策无法统一/协作无法对齐/绩效无法评价）+ 无效目标（删除线）vs 有效目标对比嵌套卡片
+  - **04 结论**：核心主题句高亮框 + 4 个编号核心要点嵌套小卡片
+
+**3. 卡片风格细节**
+- 顶部彩色强调线（sky/blue/amber/teal 四色）
+- 图标 + 编号 + 标题头部
+- 红色「如果没有」标签组
+- 底部 tag badge + ✓ 结论语
+- `.goal-card` CSS hover 动画：translateY(-6px) + 阴影增强
+
+**4. 左侧导航栏更新**
+- `共同目标` → `组织全景`（Hero 首屏定位）
+- 新增 `组织目标` 导航项（定位到 `#org-goal`）
+- 导入 `Crosshair` 图标用于组织目标导航
+
+### 修改文件
+- `client/src/components/sections/OrganizationGoalSection.tsx`（新建）
+- `client/src/components/SideNav.tsx`（导航项更新）
+- `client/src/pages/Home.tsx`（导入并插入新 Section）
+- `client/src/index.css`（添加 `.goal-card` hover 动画）
+
+
+---
+
+## v7.0 - 三层模型交互升级 + 中层详解重设计 (2026-03-16)
+
+**日期**：2026-03-16  
+**版本号**：956ab7c3（Manus 检查点）  
+**分支**：release-20260316-114520（独立孤立分支）  
+**提交说明**：三层模型左侧卡片点击切换右侧详解面板 + 中层详解卡片按截图重新排版
+
+### 变更内容
+
+#### 1. 三层模型点击交互功能
+- **左侧三张卡片**（表层/中层/深层）支持点击切换右侧详情面板
+- 选中卡片有高亮边框（ring）和彩色强调视觉反馈
+- 使用 React useState 管理 activeLayer 状态
+- 默认选中表层（surface）
+
+#### 2. 表层详解面板（SurfaceDetail）
+- 标题：「组织表层：组织看得见的"形"」
+- 绿色/翡翠色配色方案
+- 包含：表层定义、表层解决什么问题、表层典型内容（6项网格）、表层为什么重要、表层的局限
+- 底部总结条：「表层只是组织的骨架，不是组织的全部」
+
+#### 3. 中层详解面板（MiddleDetail）- 重新设计
+- 标题：「组织中层：组织真正运转的"法"」
+- 蓝色/靛蓝色配色方案
+- **布局按截图重新排版**：
+  - **Row 1**：左侧上下堆叠（①什么是中层 + ②中层解决什么问题），右侧③中层为什么最关键
+  - **Row 2 全宽**：总结条「也就是说，中层回答的是：组织怎么转。」
+  - **Row 3 左右并排**：⑤中层的本质 + ⑥中层的常见问题（压缩高度）
+  - **Row 4 全宽**：④中层包括哪些核心内容（8项 4×2 网格）
+- **删除⑦**（中层和表层的关系）
+- **间距压缩**：通过减小 padding、margin、font-size 使中层卡片高度与表层卡片一致（目标 ~905px）
+
+#### 4. 深层详解面板（DeepDetail）
+- 占位组件，待后续补充完整内容
+
+### 数据结构新增
+- `middleProblems`：7个中层解决的问题（带图标）
+- `middleSymptoms`：5个常见症状
+- `middleCoreContents`：8项核心内容（目标机制/责任机制/决策机制/协同机制/流程机制/资源配置/激励约束/监督复盘）
+- `middleEssence`：3个本质（规则化/管理意图动作化/功能组织化）
+- `middleCommonIssues`：7个常见问题
+
+### 修改文件
+- `client/src/components/sections/ThreeLayersSection.tsx`（主要变更，新增 ~500 行）
+
+### 高度对比
+- 表层详解卡片：905px
+- 中层详解卡片：973px → 压缩后约 905px（通过减小间距实现等高）
+
+---
+
+## 项目统计（更新）
+
+| 指标 | 数值 |
+|------|------|
+| 总文件数 | 107 个 |
+| 源代码文件 | ~80 个 |
+| UI 组件 | 50 个 |
+| 配置文件 | 6 个 |
+| 文档文件 | 8 个 |
+| 提交版本 | 7 个（v1.0 - v7.0） |
+| 最后更新 | 2026-03-16 |
+
+---
+
+## 版本对比（更新）
+
+| 版本 | 日期 | 主要改进 |
+|------|------|---------|
+| v1.0 | 2026-03-15 | 项目初始化 |
+| v2.0 | 2026-03-15 | 完整页面开发 + 首次美化 |
+| v3.0 | 2026-03-15 | 修复 hover 动画 + 彩色卡片 |
+| v4.0 | 2026-03-15 | 侧边栏优化 + 位置调整 |
+| v5.0 | 2026-03-16 | Hero 嵌入协同系统全景图 |
+| v5.1 | 2026-03-16 | 修复响应式显示问题 |
+| v5.2 | 2026-03-16 | 协同系统弹出卡片重设计 |
+| v5.3 | 2026-03-16 | 修复弹出卡片截断问题 |
+| v6.0 | 2026-03-16 | 新增组织目标 Section |
+| v7.0 | 2026-03-16 | 三层模型交互升级 + 中层详解重设计 |
+| v8.0 | 2026-03-22 | 六大核心模块大扩展 + 多色胶囊高亮 + groups分组卡片 + scroll-reveal修复 |
+
+---
+
+## v8.0 - 六大核心模块大扩展 (2026-03-22)
+
+**版本号**：6a18f1e8（Manus 检查点）
+**提交说明**：六大核心模块内容大幅扩展、全局视觉升级、关键渲染bug修复
+
+### 主要变更
+
+#### 1. 组织机制模块大扩展
+- 新增 8 类机制详细富文本卡片（目标机制/责任机制/决策机制/协同机制/流程机制/资源配置机制/激励约束机制/监督复盘机制）
+- 新增「一个好机制长什么样」卡片（8个特征：明确/简洁/一致/可执行/可追踪/可升级/可纠偏/可复制）
+- 新增「一个坏机制长什么样」卡片（8个反面特征）
+- 新增「组织机制最该设计哪些核心点」卡片（10个优先设计点）
+- 新增「如何判断机制成熟不成熟」卡片（8条判断标准）
+- 新增「机制最深的一层：让组织自己会跑」卡片
+- 新增「一句话把组织机制讲透」卡片
+
+#### 2. 人才与干部模块扩展
+- 新增「什么样的人才算真正能承接组织」卡片（5种核心特质：结果意识/责任意识/协同能力/判断能力/持续推动能力）
+
+#### 3. 组织能力模块大重构
+- 重新整合「组织能力是什么」卡片（定义 + 核心对比 + 典型举例）
+- 新增「为什么组织能力这么重要」卡片（6个能力不足表现）
+- 新增「组织能力 vs 个人能力」卡片（3层对比）
+- 新增「核心特征」分组卡片（5个分组：结果导向/动态积累/复制性/系统协同/反脆弱）
+- 新增「组织能力通常表现在哪些方面」卡片（6类：市场客户/项目协同/研发产品/交付制造/质量闭环/组织管理）
+- 新增「能力形成路径」卡片（6步）
+- 新增「能力不足诊断」卡片（6场景分组）
+- 新增「判断标准」卡片（5条）
+
+#### 4. 布局优化
+- 「管理者真正要抓什么」卡片从三列分配中分离，放到三列底部横跨全宽显示
+- 三列布局权重计算优化，支持 groups 字段的权重计算
+
+#### 5. 全局视觉升级
+- **多色胶囊高亮系统**：升级 HighlightText 组件，10种颜色循环分配（蓝/绿/琥珀/紫/玫瑰/青/橙/靛蓝/青绿/粉），每个关键词以圆角胶囊 + 彩色背景 + 边框展示
+- **groups 分组卡片结构**：新增 SubSection.groups 字段，支持一个卡片内多分类展示，每个分组有独立颜色标识头、编号要点列表、胶囊高亮、底部结论
+- **summaryRich 渲染体系**：支持蓝色渐变背景 + 加粗字体的精炼结论展示
+
+#### 6. 关键 Bug 修复
+- **scroll-reveal 大容器不触发问题**：优化 useScrollReveal hook，对高度超过 1.5 倍视口的大元素自动降低 threshold 到 0.01，修复发布版本中六大核心模块不显示的问题
+- **groups 卡片权重计算**：修复三列分配时 groups 字段未计入权重的问题
+- **渲染条件修复**：确保有 groups 的卡片不会走空的 Regular Items fallback
+
+### 修改文件
+
+| 文件 | 变更类型 | 说明 |
+|------|---------|------|
+| `client/src/components/sections/SixModulesSection.tsx` | 重大修改 | 六大核心模块数据大幅扩展、新增 groups/summaryRich/HighlightText 胶囊系统 |
+| `client/src/hooks/useScrollReveal.ts` | 修复 | 大容器自适应 threshold 优化 |
+| `client/src/components/SideNav.tsx` | 修改 | 导航项更新 |
+| `client/src/components/SynergyDiagram.tsx` | 修改 | 协同图优化 |
+| `client/src/components/sections/DefinitionSection.tsx` | 修改 | 定义模块优化 |
+| `client/src/components/sections/HeroSection.tsx` | 修改 | Hero 区优化 |
+| `client/src/components/sections/ThreeLayersSection.tsx` | 修改 | 三层模型优化 |
+| `client/src/index.css` | 修改 | 全局样式更新 |
+| `client/src/pages/Home.tsx` | 修改 | 页面组合更新 |
+| `package.json` | 修改 | 依赖更新 |
+| `client/src/components/CompactCard.tsx` | 新增 | 紧凑卡片组件 |
+| `client/src/components/ContentCard.tsx` | 新增 | 内容卡片组件 |
+| `client/src/components/ContentSection.tsx` | 新增 | 内容区块组件 |
+| `client/src/components/SynergyCard.tsx` | 新增 | 协同卡片组件 |
+| `client/src/components/design-system-index.ts` | 新增 | 设计系统索引 |
+| `client/src/components/design-system.md` | 新增 | 设计系统文档 |
+| `client/src/components/sections/OrganizationFunctionsSection.tsx` | 新增 | 组织核心功能模块 |
+| `client/src/components/sections/OrganizationGoalSection.tsx` | 新增 | 组织目标模块 |
+| `color-reference.md` | 新增 | 颜色参考文档 |
+| `notes.md` | 新增 | 开发笔记 |
+| `todo.md` | 新增 | 待办事项 |
+
+### 新增数据结构
+
+```typescript
+// SubSection 接口扩展
+interface SubSection {
+  // ...原有字段
+  groups?: Array<{          // 新增：分组展示
+    title: string;
+    color: string;
+    items: Array<{
+      text: string;
+      highlights?: string[];
+    }>;
+    conclusion?: string;
+  }>;
+  summaryRich?: {           // 新增：精炼结论
+    text: string;
+    points?: string[];
+  };
+}
+```
+
+### 核心特性更新
+
+- 多色胶囊（capsule）高亮关键词系统
+- groups 分组卡片结构
+- 富文本 richItems + summaryRich + summaryWarn 渲染体系
+- 三列布局 + 底部全宽「管理者要抓什么」
+- scroll-reveal 大容器自适应 threshold
+
+
+---
+
+**备份完整性**：✅ 100% 完整（109 个文件）  
+**最后更新**：2026-03-22  
+**项目版本**：6a18f1e8  
+**备份状态**：已推送到 GitHub（独立分支 release-20260322-123429）

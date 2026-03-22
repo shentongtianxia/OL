@@ -3,7 +3,9 @@ import { ChevronUp } from "lucide-react";
 import { useScrollRevealAll } from "@/hooks/useScrollReveal";
 import SideNav from "@/components/SideNav";
 import HeroSection from "@/components/sections/HeroSection";
+import OrganizationGoalSection from "@/components/sections/OrganizationGoalSection";
 import DefinitionSection from "@/components/sections/DefinitionSection";
+import OrganizationFunctionsSection from "@/components/sections/OrganizationFunctionsSection";
 import ThreeLayersSection from "@/components/sections/ThreeLayersSection";
 import SixModulesSection from "@/components/sections/SixModulesSection";
 import LinkageSection from "@/components/sections/LinkageSection";
@@ -42,7 +44,9 @@ export default function Home() {
       <ScrollToTop />
       <main>
         <HeroSection />
+        <OrganizationGoalSection />
         <DefinitionSection />
+        <OrganizationFunctionsSection />
         <ThreeLayersSection />
         <SixModulesSection />
         <LinkageSection />
